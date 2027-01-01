@@ -1,0 +1,35 @@
+{
+    "name": "TapOn",
+    "short_name": "TapOn",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#101115",
+    "theme_color": "#C8A050",
+    "description": "TapOn — Luxury watches, perfumes & curated branded marketplace.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "icons/Icon-192.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-512.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        },
+        {
+            "src": "icons/Icon-maskable-192.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "maskable"
+        },
+        {
+            "src": "icons/Icon-maskable-512.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "maskable"
+        }
+    ]
+}
