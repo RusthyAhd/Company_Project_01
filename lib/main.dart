@@ -8,9 +8,12 @@ import 'screens/splash_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setPreferredOrientations([
+  // Full multi-device orientation support (phones, foldables, tablets, landscape)
+  await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
   ]);
   final state = TapOnState();
   await state.init();
@@ -32,6 +35,18 @@ class TapOnApp extends StatelessWidget {
       title: 'TapOn',
       debugShowCheckedModeBanner: false,
       theme: TapOnTheme.light(),
+      // Clamp extreme OS font scaling so dense luxury pricing & badges stay crisp
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        final clamped = mq.textScaler.clamp(
+          minScaleFactor: 0.88,
+          maxScaleFactor: 1.15,
+        );
+        return MediaQuery(
+          data: mq.copyWith(textScaler: clamped),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       routes: {
         '/cart': (_) => const CartScreen(),
       },

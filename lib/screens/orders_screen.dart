@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
@@ -32,7 +33,9 @@ class OrdersScreen extends StatelessWidget {
       ),
       body: orders.isEmpty
           ? const Center(child: Text('No orders yet.'))
-          : ListView.builder(
+          : TapOnResponsive.constrain(
+              maxWidth: TapOnResponsive.maxFormWidth,
+              child: ListView.builder(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 32),
               itemCount: orders.length,
               itemBuilder: (_, idx) {
@@ -254,6 +257,7 @@ class OrdersScreen extends StatelessWidget {
                   ),
                 );
               },
+            ),
             ),
     );
   }

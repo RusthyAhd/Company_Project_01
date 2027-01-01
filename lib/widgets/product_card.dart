@@ -322,28 +322,34 @@ class _ProductCardState extends State<ProductCard> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text(
-                                state.formatPrice(p.price),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: widget.compact ? 14 : 15.5,
-                                  fontWeight: FontWeight.w800,
-                                  color: p.isLightningDeal
-                                      ? TapOnColors.crimson
-                                      : TapOnColors.ink,
-                                  letterSpacing: -0.3,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  state.formatPrice(p.price),
+                                  maxLines: 1,
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: widget.compact ? 13.5 : 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: p.isLightningDeal
+                                        ? TapOnColors.crimson
+                                        : TapOnColors.ink,
+                                    letterSpacing: -0.3,
+                                  ),
                                 ),
                               ),
                               if (p.originalPrice > p.price)
-                                Text(
-                                  state.formatPrice(p.originalPrice),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 10.5,
-                                    color: TapOnColors.inkMuted,
-                                    decoration: TextDecoration.lineThrough,
+                                FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerLeft,
+                                  child: Text(
+                                    state.formatPrice(p.originalPrice),
+                                    maxLines: 1,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 10.2,
+                                      color: TapOnColors.inkMuted,
+                                      decoration: TextDecoration.lineThrough,
+                                    ),
                                   ),
                                 ),
                             ],

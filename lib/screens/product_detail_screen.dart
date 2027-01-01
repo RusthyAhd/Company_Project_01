@@ -1013,19 +1013,22 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 15),
                         backgroundColor: TapOnColors.obsidian,
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const Text('Buy Now'),
-                          const SizedBox(width: 6),
-                          Text(
-                            '• ${state.formatPrice(_computedUnitPrice * _quantity)}',
-                            style: const TextStyle(
-                              color: TapOnColors.goldLight,
-                              fontWeight: FontWeight.w800,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Text('Buy Now'),
+                            const SizedBox(width: 6),
+                            Text(
+                              '• ${state.formatPrice(_computedUnitPrice * _quantity)}',
+                              style: const TextStyle(
+                                color: TapOnColors.goldLight,
+                                fontWeight: FontWeight.w800,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

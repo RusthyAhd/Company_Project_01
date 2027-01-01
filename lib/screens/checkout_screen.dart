@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../models/models.dart';
@@ -56,7 +57,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final phoneCtrl = TextEditingController();
     final streetCtrl = TextEditingController();
     final cityCtrl = TextEditingController();
-    final countryCtrl = TextEditingController(text: 'United States');
+    final countryCtrl = TextEditingController(text: 'Sri Lanka');
     String label = 'Home';
 
     showModalBottomSheet(
@@ -113,7 +114,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             : phoneCtrl.text.trim(),
                         street: streetCtrl.text.trim(),
                         city: cityCtrl.text.trim().isEmpty
-                            ? 'New York'
+                            ? 'Colombo 00700'
                             : cityCtrl.text.trim(),
                         country: countryCtrl.text.trim(),
                         isDefault: true,
@@ -192,7 +193,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       ),
       body: Stack(
         children: [
-          ListView(
+          TapOnResponsive.constrain(
+            maxWidth: TapOnResponsive.maxFormWidth,
+            child: ListView(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 120),
             children: [
               // 1. Shipping Address
@@ -580,6 +583,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ],
           ),
+          ),
 
           // Sticky Place Order button
           Positioned(
@@ -614,17 +618,20 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                             color: TapOnColors.goldLight,
                           ),
                         )
-                      : Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.lock_outline_rounded,
-                                size: 17, color: TapOnColors.goldLight),
-                            const SizedBox(width: 8),
-                            Text(
-                              'Place Order  •  ${state.formatPrice(grandTotal)}',
-                              style: const TextStyle(fontSize: 15),
-                            ),
-                          ],
+                      : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.lock_outline_rounded,
+                                  size: 17, color: TapOnColors.goldLight),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Place Order  •  ${state.formatPrice(grandTotal)}',
+                                style: const TextStyle(fontSize: 15),
+                              ),
+                            ],
+                          ),
                         ),
                 ),
               ),

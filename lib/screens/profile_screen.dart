@@ -3,9 +3,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
-import '../data/catalog.dart';
 import '../widgets/common_sheets.dart';
 import '../widgets/tapon_logo.dart';
 import 'cart_screen.dart';
@@ -15,74 +15,6 @@ import 'orders_screen.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
-
-  void _showCurrencyPicker(BuildContext context, TapOnState state) {
-    showModalBottomSheet(
-      context: context,
-      builder: (ctx) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: TapOnColors.borderStrong,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text('Display Currency', style: taponSerif(size: 22)),
-            const SizedBox(height: 10),
-            ...TapOnCatalog.currencies.map((c) {
-              final active = state.currency.code == c.code;
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: active
-                        ? TapOnColors.obsidian
-                        : TapOnColors.surfaceAlt,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Center(
-                    child: Text(
-                      c.symbol.trim(),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: active
-                            ? TapOnColors.goldLight
-                            : TapOnColors.obsidian,
-                      ),
-                    ),
-                  ),
-                ),
-                title: Text(c.label,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 14)),
-                subtitle: Text(c.code),
-                trailing: active
-                    ? const Icon(Icons.check_circle_rounded,
-                        color: TapOnColors.emerald)
-                    : null,
-                onTap: () {
-                  state.setCurrency(c.code);
-                  Navigator.pop(ctx);
-                },
-              );
-            }),
-          ],
-        ),
-      ),
-    );
-  }
 
   void _editProfileDialog(BuildContext context, TapOnState state) {
     final nameCtrl = TextEditingController(text: state.memberName);
@@ -139,7 +71,9 @@ class ProfileScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: ListView(
+      body: TapOnResponsive.constrain(
+        maxWidth: TapOnResponsive.maxFormWidth,
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 118),
         children: [
           // Shimmering Obsidian TapOn Black VIP Membership Card
@@ -337,7 +271,7 @@ class ProfileScreen extends StatelessWidget {
               Icons.currency_exchange_rounded,
               'Currency',
               '${state.currency.label} (${state.currency.code})',
-              () => _showCurrencyPicker(context, state),
+              () => showCurrencyPickerSheet(context),
             ),
             _menuTile(
               Icons.support_agent_rounded,
@@ -355,6 +289,7 @@ class ProfileScreen extends StatelessWidget {
             ),
           ]),
         ],
+      ),
       ),
     );
   }

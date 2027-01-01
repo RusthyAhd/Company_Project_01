@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../core/responsive.dart';
 import '../core/theme.dart';
 
 /// Floating rounded-pill bottom navigation bar inspired by Reference 05,
@@ -46,9 +47,16 @@ class FloatingNavBar extends StatelessWidget {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     return Padding(
       padding: EdgeInsets.fromLTRB(14, 0, 14, bottomInset > 0 ? bottomInset : 12),
-      child: Container(
-        height: 66,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(
+            maxWidth: TapOnResponsive.maxNavWidth,
+          ),
+          child: Container(
+            height: 66,
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(36),
@@ -147,6 +155,8 @@ class FloatingNavBar extends StatelessWidget {
               ),
             );
           }),
+        ),
+          ),
         ),
       ),
     );

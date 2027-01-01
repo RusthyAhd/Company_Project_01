@@ -19,7 +19,7 @@ class TapOnState extends ChangeNotifier {
   bool _onboardingDone = false;
   int _currentTab = 0;
   String _selectedHomeCategory = 'All';
-  String _selectedCurrencyCode = 'USD';
+  String _selectedCurrencyCode = 'LKR';
   String _activePromoCode = '';
   int _loyaltyPoints = 4850;
   String _memberName = 'Alex Morgan';
@@ -50,14 +50,14 @@ class TapOnState extends ChangeNotifier {
     const AppNotification(
       id: 'n3',
       title: 'VIP Black Gift Credit Unlocked',
-      body: 'Apply code VIP20 at checkout for 20% off curated orders above \$500.',
+      body: 'Apply code VIP20 at checkout for 20% off eligible luxury orders.',
       category: 'Offers',
       timeLabel: '1d ago',
     ),
     const AppNotification(
       id: 'n4',
       title: 'Price Drop in Your Saved Vault',
-      body: 'Siena Full-Grain Leather Crossbody is now \$230 below retail.',
+      body: 'Siena Full-Grain Leather Crossbody is now 25% below retail.',
       category: 'Offers',
       timeLabel: '2d ago',
       unread: false,
@@ -148,7 +148,7 @@ class TapOnState extends ChangeNotifier {
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _onboardingDone = prefs.getBool(_kOnboardingKey) ?? false;
-    _selectedCurrencyCode = prefs.getString(_kCurrencyKey) ?? 'USD';
+    _selectedCurrencyCode = prefs.getString(_kCurrencyKey) ?? 'LKR';
 
     final savedWishlist = prefs.getStringList(_kWishlistKey);
     if (savedWishlist != null) {
@@ -216,20 +216,20 @@ class TapOnState extends ChangeNotifier {
           id: 'addr1',
           label: 'Home',
           fullName: 'Alex Morgan',
-          phone: '+1 415 555 0194',
-          street: '420 Kensington Terrace, Apt 12B',
-          city: 'New York, NY 10013',
-          country: 'United States',
+          phone: '+94 77 123 4567',
+          street: '42 Ward Place, Colombo 07',
+          city: 'Colombo 00700',
+          country: 'Sri Lanka',
           isDefault: true,
         ),
         ShippingAddress(
           id: 'addr2',
           label: 'Studio',
           fullName: 'Alex Morgan',
-          phone: '+1 415 555 0180',
-          street: '88 Mercer Street, Suite 400',
-          city: 'New York, NY 10012',
-          country: 'United States',
+          phone: '+94 11 268 4400',
+          street: '18 Galle Face Terrace',
+          city: 'Colombo 00300',
+          country: 'Sri Lanka',
         ),
       ]);
     }
@@ -263,10 +263,10 @@ class TapOnState extends ChangeNotifier {
         discount: 198,
         shipping: 0,
         total: 1782,
-        currencyCode: 'USD',
+        currencyCode: 'LKR',
         status: 'In Transit',
         stageIndex: 3,
-        addressSummary: '420 Kensington Terrace, Apt 12B, New York',
+        addressSummary: '42 Ward Place, Colombo 07, Sri Lanka',
         deliveryMethod: 'VIP Insured Express',
         paymentMethod: 'Visa •••• 4829',
         giftWrapped: true,

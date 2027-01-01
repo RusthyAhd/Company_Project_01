@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../core/responsive.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
@@ -212,25 +213,37 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 10,
-                      mainAxisSpacing: 10,
-                      childAspectRatio: 0.54,
-                    ),
-                    itemCount: items.length,
-                    itemBuilder: (_, idx) => ProductCard(
-                      product: items[idx],
-                      heroPrefix: 'cat_${active.name}',
-                      compact: true,
-                    ).animate().fadeIn(
-                          delay: Duration(milliseconds: idx * 50),
-                          duration: 280.ms,
+                  LayoutBuilder(
+                    builder: (_, constraints) {
+                      final cols = constraints.maxWidth >= 600 ? 3 : 2;
+                      final ratio = TapOnResponsive.productCardAspectRatio(
+                        constraints.maxWidth,
+                        columns: cols,
+                        spacing: 10,
+                        horizontalPadding: 0,
+                        compact: true,
+                      );
+                      return GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate:
+                            SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: cols,
+                          crossAxisSpacing: 10,
+                          mainAxisSpacing: 10,
+                          childAspectRatio: ratio,
                         ),
+                        itemCount: items.length,
+                        itemBuilder: (_, idx) => ProductCard(
+                          product: items[idx],
+                          heroPrefix: 'cat_${active.name}',
+                          compact: true,
+                        ).animate().fadeIn(
+                              delay: Duration(milliseconds: idx * 50),
+                              duration: 280.ms,
+                            ),
+                      );
+                    },
                   ),
                 ],
               ),

@@ -5,11 +5,11 @@ class TapOnCatalog {
   TapOnCatalog._();
 
   static const List<CurrencyOption> currencies = [
+    CurrencyOption(code: 'LKR', symbol: 'Rs. ', rate: 300.0, label: 'Sri Lankan Rupee'),
     CurrencyOption(code: 'USD', symbol: '\$', rate: 1.0, label: 'US Dollar'),
     CurrencyOption(code: 'EUR', symbol: '€', rate: 0.92, label: 'Euro'),
     CurrencyOption(code: 'GBP', symbol: '£', rate: 0.79, label: 'British Pound'),
     CurrencyOption(code: 'AED', symbol: 'AED ', rate: 3.67, label: 'UAE Dirham'),
-    CurrencyOption(code: 'LKR', symbol: 'Rs ', rate: 300.0, label: 'Sri Lankan Rupee'),
   ];
 
   static const List<PromoCode> promoCodes = [
@@ -23,14 +23,14 @@ class TapOnCatalog {
     PromoCode(
       code: 'VIP20',
       title: 'Black Member Drop',
-      description: '20% off orders above \$500',
+      description: '20% off luxury orders above min spend',
       discountPercent: 0.20,
       minSpend: 500,
     ),
     PromoCode(
       code: 'GOLD50',
       title: 'Atelier Gift Credit',
-      description: '\$50 instant savings above \$300',
+      description: 'Instant VIP savings credit on eligible orders',
       flatDiscount: 50,
       minSpend: 300,
     ),

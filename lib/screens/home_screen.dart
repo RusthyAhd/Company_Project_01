@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
@@ -80,6 +81,19 @@ class _HomeScreenState extends State<HomeScreen> {
     final lightning = TapOnCatalog.products.where((p) => p.isLightningDeal).toList();
     final vault = TapOnCatalog.products.where((p) => p.isVaultDeal).toList();
 
+    final screenW = TapOnResponsive.width(context);
+    final hPad = TapOnResponsive.pagePadding(context);
+    final cols = TapOnResponsive.gridColumns(
+      screenW.clamp(0, TapOnResponsive.maxCatalogWidth),
+    );
+    final cardRatio = TapOnResponsive.productCardAspectRatio(
+      screenW.clamp(0, TapOnResponsive.maxCatalogWidth),
+      columns: cols,
+      spacing: 12,
+      horizontalPadding: hPad,
+    );
+    final isWide = screenW >= 660;
+
     return Scaffold(
       backgroundColor: TapOnColors.canvas,
       body: RefreshIndicator(
@@ -101,41 +115,79 @@ class _HomeScreenState extends State<HomeScreen> {
               elevation: 0,
               toolbarHeight: 58,
               titleSpacing: 16,
-              title: Row(
-                children: [
-                  const TapOnWordmark(size: 22),
-                  const SizedBox(width: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 7, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: TapOnColors.obsidian,
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.workspace_premium_rounded,
-                            size: 11, color: TapOnColors.goldLight),
-                        const SizedBox(width: 3),
-                        Text(
-                          'VIP',
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.w800,
-                            color: TapOnColors.goldLight,
-                            letterSpacing: 0.8,
+              title: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const TapOnWordmark(size: 21),
+                    const SizedBox(width: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 6.5, vertical: 2.5),
+                      decoration: BoxDecoration(
+                        color: TapOnColors.obsidian,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.workspace_premium_rounded,
+                              size: 10.5, color: TapOnColors.goldLight),
+                          const SizedBox(width: 2.5),
+                          Text(
+                            'VIP',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              color: TapOnColors.goldLight,
+                              letterSpacing: 0.8,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               actions: [
+                // Quick Currency Switcher Pill (LKR default)
+                GestureDetector(
+                  onTap: () => showCurrencyPickerSheet(context),
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 9),
+                    decoration: BoxDecoration(
+                      color: TapOnColors.champagneMist,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: TapOnColors.gold.withValues(alpha: 0.45),
+                      ),
+                    ),
+                    child: Center(
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            state.currency.code,
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              color: TapOnColors.obsidian,
+                            ),
+                          ),
+                          const Icon(Icons.keyboard_arrow_down_rounded,
+                              size: 14, color: TapOnColors.goldDeep),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
                 // Notification Bell
                 IconButton(
                   tooltip: 'Alerts',
+                  visualDensity: VisualDensity.compact,
                   onPressed: () {
                     Navigator.of(context).push(
                       TapOnRoute(page: const NotificationsScreen()),
@@ -174,9 +226,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 // Shopping Bag button
                 Padding(
-                  padding: const EdgeInsets.only(right: 10),
+                  padding: const EdgeInsets.only(right: 6),
                   child: IconButton(
                     tooltip: 'Bag',
+                    visualDensity: VisualDensity.compact,
                     onPressed: () {
                       Navigator.of(context).push(
                         TapOnRoute(page: const CartScreen()),
@@ -438,7 +491,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   children: [
                     SizedBox(
-                      height: 256,
+                      height: isWide ? 316 : 256,
                       child: PageView.builder(
                         controller: _editorialController,
                         itemCount: TapOnCatalog.editorialSlides.length,
@@ -629,13 +682,13 @@ class _HomeScreenState extends State<HomeScreen> {
               const SliverToBoxAdapter(child: ProductGridShimmer(count: 6))
             else
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                padding: EdgeInsets.symmetric(horizontal: hPad),
                 sliver: SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
-                    childAspectRatio: 0.59,
+                    childAspectRatio: cardRatio,
                   ),
                   delegate: SliverChildBuilderDelegate(
                     (context, index) {
@@ -963,24 +1016,33 @@ class _DualDealCard extends StatelessWidget {
             const SizedBox(height: 2),
             Row(
               children: [
-                Text(
-                  state.formatPrice(product.price),
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 13.8,
-                    fontWeight: FontWeight.w800,
-                    color: accent,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      state.formatPrice(product.price),
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                        color: accent,
+                      ),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 5),
                 Flexible(
-                  child: Text(
-                    state.formatPrice(product.originalPrice),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10.5,
-                      color: TapOnColors.inkMuted,
-                      decoration: TextDecoration.lineThrough,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      state.formatPrice(product.originalPrice),
+                      maxLines: 1,
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10.2,
+                        color: TapOnColors.inkMuted,
+                        decoration: TextDecoration.lineThrough,
+                      ),
                     ),
                   ),
                 ),

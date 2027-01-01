@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
 import '../models/models.dart';
@@ -95,6 +96,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _openFilterSheet() {
+    final appState = context.read<TapOnState>();
     String tempCat = _selectedCategory;
     String tempBrand = _selectedBrand;
     String tempSort = _sortBy;
@@ -219,12 +221,12 @@ class _SearchScreenState extends State<SearchScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          _filterHeading('Price Range (USD)'),
+                          _filterHeading('Price Range (${appState.currency.code})'),
                           Text(
-                            '\$${tempPrice.start.round()} – \$${tempPrice.end.round()}',
+                            '${appState.formatPrice(tempPrice.start)} – ${appState.formatPrice(tempPrice.end)}',
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
-                              fontSize: 12.5,
+                              fontSize: 12,
                               color: TapOnColors.goldDeep,
                             ),
                           ),
@@ -542,27 +544,38 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
             )
           else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.59,
+            Builder(builder: (context) {
+              final w = TapOnResponsive.width(context);
+              final hPad = TapOnResponsive.pagePadding(context);
+              final cols = TapOnResponsive.gridColumns(w);
+              final ratio = TapOnResponsive.productCardAspectRatio(
+                w,
+                columns: cols,
+                spacing: 12,
+                horizontalPadding: hPad,
+              );
+              return SliverPadding(
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: ratio,
+                  ),
+                  delegate: SliverChildBuilderDelegate(
+                    (_, idx) => ProductCard(
+                      product: items[idx],
+                      heroPrefix: 'search',
+                    ).animate().fadeIn(
+                          delay: Duration(milliseconds: (idx % 6) * 40),
+                          duration: 280.ms,
+                        ),
+                    childCount: items.length,
+                  ),
                 ),
-                delegate: SliverChildBuilderDelegate(
-                  (_, idx) => ProductCard(
-                    product: items[idx],
-                    heroPrefix: 'search',
-                  ).animate().fadeIn(
-                        delay: Duration(milliseconds: (idx % 6) * 40),
-                        duration: 280.ms,
-                      ),
-                  childCount: items.length,
-                ),
-              ),
-            ),
+              );
+            }),
 
           SliverToBoxAdapter(
             child: SizedBox(height: widget.standalone ? 36 : 112),

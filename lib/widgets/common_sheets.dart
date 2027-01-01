@@ -1,8 +1,98 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
+import '../core/app_state.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
 import '../models/models.dart';
+
+void showCurrencyPickerSheet(BuildContext context) {
+  final state = context.read<TapOnState>();
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: TapOnColors.borderStrong,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('Display Currency', style: taponSerif(size: 22)),
+            const SizedBox(height: 4),
+            const Text(
+              'Prices update instantly across the entire TapOn store.',
+              style: TextStyle(fontSize: 12.2, color: TapOnColors.inkSecondary),
+            ),
+            const SizedBox(height: 10),
+            ...TapOnCatalog.currencies.map((c) {
+              final active = state.currency.code == c.code;
+              return ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: active
+                        ? TapOnColors.obsidian
+                        : TapOnColors.surfaceAlt,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Padding(
+                        padding: const EdgeInsets.all(6),
+                        child: Text(
+                          c.symbol.trim(),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                            color: active
+                                ? TapOnColors.goldLight
+                                : TapOnColors.obsidian,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                title: Text(c.label,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14)),
+                subtitle: Text(
+                  c.code == 'LKR'
+                      ? 'LKR • Default Sri Lanka pricing'
+                      : c.code,
+                ),
+                trailing: active
+                    ? const Icon(Icons.check_circle_rounded,
+                        color: TapOnColors.emerald)
+                    : null,
+                onTap: () {
+                  state.setCurrency(c.code);
+                  Navigator.pop(ctx);
+                },
+              );
+            }),
+          ],
+        ),
+      ),
+    ),
+  );
+}
 
 void showAuthenticitySheet(BuildContext context) {
   showModalBottomSheet(
@@ -307,28 +397,36 @@ Widget _circleIcon(IconData icon) => Container(
     );
 
 void showVouchersSheet(BuildContext context, {ValueChanged<String>? onApply}) {
+  final state = context.read<TapOnState>();
   showModalBottomSheet(
     context: context,
-    builder: (ctx) => Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: TapOnColors.borderStrong,
-                borderRadius: BorderRadius.circular(2),
+    isScrollControlled: true,
+    builder: (ctx) => SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 26),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: TapOnColors.borderStrong,
+                  borderRadius: BorderRadius.circular(2),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 16),
-          Text('Member Vouchers', style: taponSerif(size: 22)),
-          const SizedBox(height: 14),
-          ...TapOnCatalog.promoCodes.map((PromoCode p) => Container(
+            const SizedBox(height: 16),
+            Text('Member Vouchers', style: taponSerif(size: 22)),
+            const SizedBox(height: 14),
+            ...TapOnCatalog.promoCodes.map((PromoCode p) {
+              final dynamicDesc = p.flatDiscount > 0
+                  ? '${state.formatPrice(p.flatDiscount)} instant savings above ${state.formatPrice(p.minSpend)}'
+                  : '${(p.discountPercent * 100).round()}% off orders above ${state.formatPrice(p.minSpend)}';
+              return Container(
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
@@ -356,13 +454,14 @@ void showVouchersSheet(BuildContext context, {ValueChanged<String>? onApply}) {
                           Text(p.title,
                               style: const TextStyle(
                                   fontWeight: FontWeight.w700, fontSize: 12.5)),
-                          Text(p.description,
+                          Text(dynamicDesc,
                               style: const TextStyle(
                                   fontSize: 11.5,
                                   color: TapOnColors.inkSecondary)),
                         ],
                       ),
                     ),
+                    const SizedBox(width: 8),
                     ElevatedButton(
                       onPressed: () {
                         Navigator.pop(ctx);
@@ -386,8 +485,10 @@ void showVouchersSheet(BuildContext context, {ValueChanged<String>? onApply}) {
                     ),
                   ],
                 ),
-              )),
-        ],
+              );
+            }),
+          ],
+        ),
       ),
     ),
   );

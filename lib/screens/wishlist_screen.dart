@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/theme.dart';
 import '../widgets/product_card.dart';
 
@@ -53,22 +54,34 @@ class WishlistScreen extends StatelessWidget {
                 ),
               ),
             )
-          : GridView.builder(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 112),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.59,
-              ),
-              itemCount: items.length,
-              itemBuilder: (_, idx) => ProductCard(
-                product: items[idx],
-                heroPrefix: 'wish',
-              ).animate().fadeIn(
-                    delay: Duration(milliseconds: idx * 50),
-                    duration: 280.ms,
+          : LayoutBuilder(
+              builder: (_, constraints) {
+                final hPad = TapOnResponsive.pagePadding(context);
+                final cols = TapOnResponsive.gridColumns(constraints.maxWidth);
+                final ratio = TapOnResponsive.productCardAspectRatio(
+                  constraints.maxWidth,
+                  columns: cols,
+                  spacing: 12,
+                  horizontalPadding: hPad,
+                );
+                return GridView.builder(
+                  padding: EdgeInsets.fromLTRB(hPad, 14, hPad, 112),
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols,
+                    crossAxisSpacing: 12,
+                    mainAxisSpacing: 12,
+                    childAspectRatio: ratio,
                   ),
+                  itemCount: items.length,
+                  itemBuilder: (_, idx) => ProductCard(
+                    product: items[idx],
+                    heroPrefix: 'wish',
+                  ).animate().fadeIn(
+                        delay: Duration(milliseconds: idx * 50),
+                        duration: 280.ms,
+                      ),
+                );
+              },
             ),
     );
   }

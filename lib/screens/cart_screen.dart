@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import '../core/app_state.dart';
+import '../core/responsive.dart';
 import '../core/routes.dart';
 import '../core/theme.dart';
 import '../widgets/common_sheets.dart';
@@ -115,7 +116,9 @@ class _CartScreenState extends State<CartScreen> {
             )
           : Stack(
               children: [
-                ListView(
+                TapOnResponsive.constrain(
+                  maxWidth: TapOnResponsive.maxFormWidth,
+                  child: ListView(
                   padding: const EdgeInsets.fromLTRB(14, 12, 14, 210),
                   children: [
                     // Free shipping progress strip
@@ -501,12 +504,18 @@ class _CartScreenState extends State<CartScreen> {
                                 style: TextStyle(
                                     fontSize: 15, fontWeight: FontWeight.w800),
                               ),
-                              Text(
-                                state.formatPrice(state.selectedCartTotal),
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.w800,
-                                  color: TapOnColors.obsidian,
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.centerRight,
+                                  child: Text(
+                                    state.formatPrice(state.selectedCartTotal),
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      color: TapOnColors.obsidian,
+                                    ),
+                                  ),
                                 ),
                               ),
                             ],
@@ -515,6 +524,7 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                     ),
                   ],
+                ),
                 ),
 
                 // Sticky bottom checkout dock
@@ -554,12 +564,16 @@ class _CartScreenState extends State<CartScreen> {
                                 style: TextStyle(
                                     fontSize: 11, color: TapOnColors.inkMuted),
                               ),
-                              Text(
-                                state.formatPrice(state.selectedCartTotal),
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 19,
-                                  fontWeight: FontWeight.w800,
-                                  color: TapOnColors.obsidian,
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  state.formatPrice(state.selectedCartTotal),
+                                  style: GoogleFonts.plusJakartaSans(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w800,
+                                    color: TapOnColors.obsidian,
+                                  ),
                                 ),
                               ),
                             ],
